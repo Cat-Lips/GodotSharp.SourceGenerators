@@ -2,7 +2,7 @@
   "profiles": {
     "Godot 4 Tests": {
       "commandName": "Executable",
-      "executablePath": "../../.godot/Godot_v4.7/Godot_v4.7.exe",
+      "executablePath": "../../.godot/Godot 4 (stable)/Godot.exe",
       "commandLineArgs": "> godot.log 2>&1",
       "workingDirectory": "."
     }

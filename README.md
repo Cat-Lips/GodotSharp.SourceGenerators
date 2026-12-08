@@ -75,6 +75,8 @@ C# Source Generators for use with the Godot Game Engine
   - [Features](#features)
   - [Table of Contents](#table-of-contents)
   - [Installation](#installation)
+  - [Running Tests](#running-tests)
+  - [Making Changes](#making-changes)
   - [Documentation](#documentation)
     - [`SceneTree`](#scenetree)
     - [`AnimNames`](#animnames)
@@ -99,6 +101,25 @@ C# Source Generators for use with the Godot Game Engine
 
 ## Installation
 Install via [NuGet](https://www.nuget.org/packages/GodotSharp.SourceGenerators)
+
+## Running Tests
+ - Run ./godot_setup.sh to download Godot
+   - Requires Admin or Developer Mode to create symlinks
+   - Downloads Godot 3/4 to ../.godot
+ - Launch tests from Visual Studio
+   - Godot 3 Tests (1 fails, but ok)
+   - Godot 4 Tests (0 fails)
+   - NRT.Tests/GD3.NRT (if it runs, test ok)
+   - NRT.Tests/GD4.NRT (if it runs, test ok)
+
+## Making Changes
+ - EDIT `SourceGenerators.csproj`
+   - Ensure `<Version>` is preview
+ - BUILD `GodotSharp.sln` in RELEASE
+   - Comment `[Conditional("DEBUG")]` in `Log.cs` if `GodotSharp.SourceGenerators.log` required
+ - Add TEST to `Run.cs`
+   - See other tests for examples
+   - Set `Package Source` to `SourceGenerators.Release` when `Managing NuGet Packages`
 
 ## Documentation
 
