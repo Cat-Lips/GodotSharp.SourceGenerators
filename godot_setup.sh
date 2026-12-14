@@ -14,10 +14,10 @@ platform="win64"
 zip_ext="zip"
 exe_ext="exe"
 
-declare -A versions=(
-    #["4.8-rc3"]="Godot 4"
-    ["4.7.2-stable"]="Godot 4 (stable)"
-    ["3.6.3-stable"]="Godot 3 (stable)"
+declare -A symlinks=(
+    #["Godot 4"]="4.8-stable"
+    ["Godot 4 (stable)"]="4.8-stable"
+    ["Godot 3 (stable)"]="3.6.3-stable"
 )
 
 
@@ -91,7 +91,8 @@ get_godot() {
 check() {
   local bin_dir="$1"
 
-  for version in "${!versions[@]}"; do
+  for symlink in "${!symlinks[@]}"; do
+    version="${symlinks[$symlink]}"
     zip_url=$(printf "$godot_source" "$version" "$version")
     zip_file=$(basename "$zip_url")
     zip_name=${zip_file%.$zip_ext}
@@ -100,7 +101,7 @@ check() {
 
     ###########
     # GET GODOT
-    get_godot "$version" "$bin_dir" "$zip_dir" "$zip_url" "$zip_path"
+    get_godot "$version" "$bin_dir" "$zip_dir" "$zip_url" "$zip_path" || continue
     ###########
 
     if [ -z "$exe_ext" ]; then
@@ -113,15 +114,15 @@ check() {
 
     #############
     # EXE SYMLINK
-    create_symlink "$zip_dir" "$lnk_name" "$exe_name"
+    create_symlink "$zip_dir" "$lnk_name" "$exe_name" || continue
     #############
 
-    lnk_name="${versions[$version]}"
+    lnk_name="${symlink}"
     lnk_path=$(realpath --relative-to="$godot_root" "$zip_dir")
 
     #############
     # DIR SYMLINK
-    create_symlink "$godot_root" "$lnk_name" "$lnk_path"
+    create_symlink "$godot_root" "$lnk_name" "$lnk_path" || continue
     #############
   done
 }
@@ -134,7 +135,7 @@ purge() {
       local dir=$(basename "$folder")
       local keep=0
 
-      for version in "${!versions[@]}"; do
+      for version in "${symlinks[@]}"; do
         if [[ "$dir" == *"$version"* ]]; then
           keep=1
           break

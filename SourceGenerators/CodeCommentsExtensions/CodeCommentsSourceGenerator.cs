@@ -9,7 +9,7 @@ internal class CodeCommentsSourceGenerator : SourceGeneratorForDeclaredTypeWithA
 {
     private static Template CodeCommentsTemplate => field ??= Template.Parse(Resources.CodeCommentsTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var model = new CodeCommentsDataModel(symbol, node, ReconstructAttribute().Strip);
         Log.Debug($"--- MODEL ---\n{model}\n");

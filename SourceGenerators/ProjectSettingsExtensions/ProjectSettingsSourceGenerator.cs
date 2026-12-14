@@ -9,7 +9,7 @@ internal class ProjectSettingsSourceGenerator : SourceGeneratorForDeclaredTypeWi
 {
     private static Template ProjectSettingsTemplate => field ??= Template.Parse(Resources.ProjectSettingsTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var model = new ProjectSettingsDataModel(symbol, ReconstructAttribute());
         Log.Debug($"--- MODEL ---\n{model}\n");

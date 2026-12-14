@@ -9,7 +9,7 @@ internal class InstantiableSourceGenerator : SourceGeneratorForDeclaredTypeWithA
 {
     private static Template InstantiableTemplate => field ??= Template.Parse(Resources.InstantiableTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var model = new InstantiableDataModel(symbol, ReconstructAttribute(), GD.TSCN(node, options));
         Log.Debug($"--- MODEL ---\n{model}\n");

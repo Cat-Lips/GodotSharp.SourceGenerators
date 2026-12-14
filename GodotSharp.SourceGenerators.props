@@ -1,0 +1,9 @@
+<Project>
+  <ItemGroup>
+    <AdditionalFiles Visible="false" Exclude="$(MSBuildProjectDirectory)\.godot\**;@(AdditionalFiles)" Include="$(MSBuildProjectDirectory)\**\*.csv" />
+    <AdditionalFiles Visible="false" Exclude="$(MSBuildProjectDirectory)\.godot\**;@(AdditionalFiles)" Include="$(MSBuildProjectDirectory)\**\*.tscn" />
+    <AdditionalFiles Visible="false" Exclude="$(MSBuildProjectDirectory)\.godot\**;@(AdditionalFiles)" Include="$(MSBuildProjectDirectory)\**\*.tres" />
+    <AdditionalFiles Visible="false" Exclude="$(MSBuildProjectDirectory)\.godot\**;@(AdditionalFiles)" Include="$(MSBuildProjectDirectory)\**\*.gdshader" />
+    <AdditionalFiles Visible="false" Exclude="@(AdditionalFiles)" Include="$(MSBuildProjectDirectory)\project.godot" Condition="Exists('$(MSBuildProjectDirectory)\project.godot')" />
+  </ItemGroup>
+</Project>

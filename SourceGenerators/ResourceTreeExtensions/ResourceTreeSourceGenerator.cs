@@ -9,7 +9,7 @@ internal class ResourceTreeSourceGenerator : SourceGeneratorForDeclaredTypeWithA
 {
     private static Template ResourceTreeTemplate => field ??= Template.Parse(Resources.ResourceTreeTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var cfg = ReconstructAttribute();
 

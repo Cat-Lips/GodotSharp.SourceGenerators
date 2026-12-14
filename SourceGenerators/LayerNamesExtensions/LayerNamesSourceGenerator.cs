@@ -9,7 +9,7 @@ internal class LayerNamesSourceGenerator : SourceGeneratorForDeclaredTypeWithAtt
 {
     private static Template LayerNamesTemplate => field ??= Template.Parse(Resources.LayerNamesTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var model = new LayerNamesDataModel(symbol, ReconstructAttribute().ClassPath, options.TryGetGodotProjectDir());
         Log.Debug($"--- MODEL ---\n{model}\n");

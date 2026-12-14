@@ -4,32 +4,33 @@ C# Source Generators for use with the Godot Game Engine
 
 ## Notes
  - On GitHub, items marked as [NEW] are only available in pre-release (ie, well tested, but subject to subtle API changes - a good opportunity to test against your own use cases!)
- - Version 2.7 introduces an ever so slight [BREAKING CHANGE] in that scope strings have been replaced with a more definitive enum set.
- - Version 2.7 introduces an ever so slight [BREAKING CHANGE] in that the Autoload class must now be explicitly decorated instead of implicitly generated.
- - Version 2.7 introduces an ever so slight [BREAKING CHANGE] in that identifiers comprised of unicode characters no longer need to be prefixed with `_` and other invalid characters are now removed instead of being replaced with `_`.
+ - Version 3 drops support for Godot 3
+ - Breaking Changes:
+   - Removed `OnImport` method attribute (unused)
+   - Removed public base classes/helpers for external source generators (unused)
 
 ## Features
 * `SceneTree` class attribute:
-  * Provides strongly typed access to the scene hierarchy (via `_` operator)
+  * Provides strongly typed access to the scene hierarchy (via `SceneTree` property [BREAKING CHANGE])
   * Generates direct access to uniquely named nodes via class properties
-  * ISceneTree interface for use with generics (GD4 only)
+  * ISceneTree interface for use with generics
     * Provides static access to TscnFilePath
-  * IInstantiable interface for use with generics (GD4 only)
+  * IInstantiable interface for use with generics
     * Provides static Instantiate method
   * Custom default scope for uniquely named node properties
-    * Specific properties can be overridden with a partial property (GD4 only)
-* `AnimNames` class attribute (GD4 only):
+    * Specific properties can be overridden with a partial property
+* `AnimNames` class attribute:
   * Provides strongly typed access to animation names defined in .tres and .tscn files
-* `AudioBus` class attribute (GD4 only):
+* `AudioBus` class attribute:
   * Provides strongly typed access to audio bus names and ids
-* `AutoEnum` enum/class attribute (GD4 only):
+* `AutoEnum` enum/class attribute:
   * (enum) Generates efficient Str/Parse for enums
-  * (class) Generates enum for static data classes (for editor/network use)
+  * (class) Generates enum for static data classes
 * `Autoload` class attribute:
   * Provide strongly typed access to autoload nodes defined in godot.project
 * `CodeComments` class attribute:
-  * Provides a nested static class to access property comments from code (useful for in-game tooltips, etc)
-* `GlobalGroups` class attribute (GD4 only):
+  * Provides a nested static class to access property comments from code
+* `GlobalGroups` class attribute:
   * Provides strongly typed access to global groups defined in godot.project
 * `GodotOverride` method attribute:
   * Allows use of On*, instead of virtual _* overrides
@@ -37,37 +38,32 @@ C# Source Generators for use with the Godot Game Engine
 * `InputMap` class attribute:
   * Provides strongly typed access to input actions defined in godot.project
   * Attribute option to replace StringName with your own custom object/handler
-* `Instantiable` class attribute (GD4 only):
+* `Instantiable` class attribute:
   * Generates configurable static method(s) to instantiate scene
 * `LayerNames` class attribute:
   * Provide strongly typed access to layer names defined in godot.project
 * `Notify` property attribute:
   * Generates boiler plate code, triggering only when values differ
   * (Automagically triggers nested changes for Resource and Resource[])
-* `OnImport` method attribute (GD4 only):
-  * Generates default plugin overrides and options to make plugin class cleaner (inherit from OnImportEditorPlugin)
-  * (This will be removed in next major release)
 * `OnInstantiate` method attribute:
   * Generates a static Instantiate method with matching args that calls attributed method as part of the instantiation process
   * (Also generates a protected constructor to ensure proper initialisation - can be deactivated via attribute)
-  * (This will be removed in favour of `Instantiable` in next major release)
-* `ResourceTree` class attribute (GD4 only):
+* `ResourceTree` class attribute:
   * Provides strongly typed access to the resource hierarchy
-* Generators for `Rpc` methods (GD4 only):
+* Generators for `Rpc` methods:
   * Provides strongly typed access to Rpc and RpcId methods
-* `Shader` class attribute (GD4 only):
+* `Shader` class attribute:
   * Provides strongly typed access to shader uniforms (or visual shader parameters)
-* `ShaderGlobals` class attribute (GD4 only):
+* `ShaderGlobals` class attribute:
   * Provides strongly typed access to global shader uniforms defined in godot.project
-* `Singleton` class attribute (GD4 only):
+* `Singleton` class attribute:
   * Provides single instance access to data or scene objects
-* `TR` class attribute (GD4 only):
+* `TR` class attribute:
   * Provides strongly typed access to translation locales and keys (as defined in csv)
-* Includes base classes/helpers to create project specific source generators
 
 - Version 1.x supports Godot 3 only
 - Version 2.x supports Godot 3 & 4
-- Version 3.x will support Godot 4 only
+- Version 3.x supports Godot 4 only
 
 ## Table of Contents
 - [GodotSharp.SourceGenerators](#godotsharpsourcegenerators)
@@ -90,7 +86,6 @@ C# Source Generators for use with the Godot Game Engine
     - [`Instantiable`](#instantiable)
     - [`LayerNames`](#layernames)
     - [`Notify`](#notify)
-    - [`OnImport`](#onimport)
     - [`OnInstantiate`](#oninstantiate)
     - [`ResourceTree`](#resourcetree)
     - [`Rpc`](#rpc)
@@ -103,14 +98,15 @@ C# Source Generators for use with the Godot Game Engine
 Install via [NuGet](https://www.nuget.org/packages/GodotSharp.SourceGenerators)
 
 ## Running Tests
- - Run ./godot_setup.sh to download Godot
+ - Run ./godot_setup.sh to download Godot (../.godot)
    - Requires Admin or Developer Mode to create symlinks
-   - Downloads Godot 3/4 to ../.godot
+   - (Alternatively, update Properties/launchSettings.json for each test)
  - Launch tests from Visual Studio
-   - Godot 3 Tests (1 fails, but ok)
    - Godot 4 Tests (0 fails)
-   - NRT.Tests/GD3.NRT (if it runs, test ok)
    - NRT.Tests/GD4.NRT (if it runs, test ok)
+   - (Open each in Editor before first time compile)
+     - (Add Godot path via Open With... on Solution Items/project.godot)
+      - (Ensure Program uses symlink path to avoid redo on upgrade)
 
 ## Making Changes
  - EDIT `SourceGenerators.csproj`
@@ -127,8 +123,8 @@ Install via [NuGet](https://www.nuget.org/packages/GodotSharp.SourceGenerators)
   * Class attribute
   * Provides strongly typed access to the scene hierarchy (via `_` operator)
   * Generates direct access class properties for uniquely named nodes
-  * (GD4 only) Generates an interface for static tscn retrieval (ISceneTree.TscnFilePath)
-  * (GD4 only) Generates an interface for static instantiation (IInstantiable.Instantiate)
+  * Generates an interface for static tscn retrieval (ISceneTree.TscnFilePath)
+  * Generates an interface for static instantiation (IInstantiable.Instantiate)
   * Note that nodes are cached on first access to avoid interop overhead
   * Advanced options available as attribute arguments:
     * tscnRelativeToClassPath: (default null) Specify path to tscn relative to current class
@@ -173,7 +169,7 @@ public partial class MyScene : Node
 public void NextScene()
     => GetTree().ChangeSceneToFile(MyScene.TscnFilePath);
 ```
-#### ISceneTree (GD4 only)
+#### ISceneTree
  * Generated for any class decorated with [SceneTree]
 ```cs
 namespace Godot;
@@ -188,7 +184,7 @@ Usage:
 public void NextScene<T>() where T : ISceneTree
     => GetTree().ChangeSceneToFile(T.TscnFilePath);
 ```
-#### IInstantiable (GD4 only)
+#### IInstantiable
  * Provides a default Instantiate method that uses TscnFilePath
  * Both non-generic and generic versions are available
  * A default Instantiator class is also available
@@ -830,68 +826,6 @@ public partial class NotifyAllocationTest : Node
         NonAllocatingSet = new GoodStruct(10); // This will not
     }
 }
-```
-
-### `OnImport`
-  * Method attribute (GD4 only)
-  * Generates default plugin overrides and options to make plugin class cleaner (inherit from OnImportEditorPlugin)
-  * DEPRECATED - (Not that useful unless writing lots of plugins - will be removed next major update)
-
-### `OnInstantiate`
-  * Method attribute
-  * Generates a static Instantiate method with matching args that calls attributed method as part of the instantiation process
-  * (Also generates a protected constructor to ensure proper initialisation - can be deactivated via attribute)
-  * Advanced options available as attribute arguments:
-    * ctor: (default 'Protected') Scope of generated constructor ('None' to skip)
-    * _: Pass a boolean instead of scope if instantiate overrides are required
-      * (Yes, this is a hack - Use [Instantiable] class attribute instead)
-#### Examples:
-```cs
-// Initialise can be public or protected if required; args also optional
-// Currently assumes tscn is in same folder with same name
-public partial class MyScene : Node
-{
-    [OnInstantiate]
-    //[OnInstantiate(Scope.Private)]
-    private void Initialise(string myArg1, int myArg2)
-        => GD.PrintS("Init", myArg1, myArg2);
-
-    [OnInstantiate(true)] // Use flag for all overrides
-    private void Initialise(string myArg1, int myArg2, float myArg3)
-        => GD.PrintS("Init", myArg1, myArg2, myArg3);
-}
-```
-Generates:
-```cs
-partial class MyScene
-{
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    private static PackedScene _MyScene => field ??= GD.Load<PackedScene>("res://Path/To/MyScene.tscn");
-
-    public static MyScene Instantiate(string myArg1, int myArg2)
-    {
-        var scene = (MyScene)_MyScene.Instantiate();
-        scene.Initialise(myArg1, myArg2);
-        return scene;
-    }
-
-    protected MyScene() {}
-}
-
-partial class MyScene
-{
-    public static MyScene Instantiate(string myArg1, int myArg2, float myArg3)
-    {
-        var scene = (MyScene)_MyScene.Instantiate();
-        scene.Initialise(myArg1, myArg2, myArg3);
-        return scene;
-    }
-}
-```
-Usage:
-```cs
-    AddChild(MyScene.Instantiate("str", 3));
-    AddChild(MyScene.Instantiate("str", 3, .7f));
 ```
 
 ### `ResourceTree`

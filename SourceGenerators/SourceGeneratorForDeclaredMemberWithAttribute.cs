@@ -1,6 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Reflection;
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -12,7 +11,7 @@ public abstract class SourceGeneratorForDeclaredMemberWithAttribute<TAttribute, 
     where TAttribute : Attribute
     where TDeclarationSyntax : MemberDeclarationSyntax
 {
-    protected override string AttributeType => typeof(TAttribute).Name;
+    protected override string AttributeType => typeof(TAttribute).FullName;
 }
 
 public abstract class SourceGeneratorForDeclaredMemberWithAttribute<TDeclarationSyntax> : IIncrementalGenerator
@@ -21,74 +20,65 @@ public abstract class SourceGeneratorForDeclaredMemberWithAttribute<TDeclaration
     private readonly string attributeType;
     private readonly string attributeName;
 
+    protected abstract string AttributeType { get; }
+    protected virtual IEnumerable<(string Name, string Source)> StaticSources => [];
+
     protected SourceGeneratorForDeclaredMemberWithAttribute()
     {
         attributeType = AttributeType.AddSuffix("Attribute");
-        attributeName = attributeType.TrimSuffix("Attribute");
+        attributeName = attributeType.Split('.').Last().TrimSuffix("Attribute");
+        if (!attributeType.Contains('.')) attributeType = $"Godot.{attributeType}";
     }
-
-    protected abstract string AttributeType { get; }
-    protected virtual IEnumerable<(string Name, string Source)> StaticSources => [];
 
     public void Initialize(GeneratorContext context)
     {
         foreach (var (name, source) in StaticSources)
             context.RegisterPostInitializationOutput(x => x.AddSource($"{name}.g.cs", source));
 
-        var syntaxProvider = context.SyntaxProvider.CreateSyntaxProvider(IsSyntaxTarget, GetSyntaxTarget);
-        var compilationProvider = context.CompilationProvider.Combine(syntaxProvider.Collect()).Combine(context.AnalyzerConfigOptionsProvider);
-        context.RegisterImplementationSourceOutput(compilationProvider, (context, provider) => OnExecute(context, provider.Left.Left, provider.Left.Right, provider.Right));
+        var syntaxProvider = context.SyntaxProvider.ForAttributeWithMetadataName(attributeType, IsSyntaxTarget, GetSyntaxTarget);
+        var optionsProvider = context.AnalyzerConfigOptionsProvider;
 
-        bool IsSyntaxTarget(SyntaxNode node, CancellationToken _)
+        var additionalFilesRegex = GetType().GetCustomAttributes<AdditionalFilesAttribute>().Select(a => a.Regex).ToArray();
+        if (additionalFilesRegex.Length is 0)
         {
-            return node is TDeclarationSyntax type && HasAttributeType();
+            var myProviders = syntaxProvider.Combine(optionsProvider);
+            context.RegisterImplementationSourceOutput(myProviders, (ctx, src) =>
+                OnExecute(ctx, src.Left.Compilation, src.Left.Node, src.Left.Symbol, src.Left.Attribute, src.Right.GlobalOptions, null));
+        }
+        else
+        {
+            var additionalFilesProvider = context.AdditionalTextsProvider
+                .Where(f => additionalFilesRegex.Any(r => r.IsMatch(f.Path))).Collect();
+            var myProviders = syntaxProvider.Combine(optionsProvider).Combine(additionalFilesProvider);
 
-            bool HasAttributeType()
-            {
-                if (type.AttributeLists.Count is 0) return false;
-
-                foreach (var attributeList in type.AttributeLists)
-                {
-                    foreach (var attribute in attributeList.Attributes)
-                    {
-                        if (attribute.Name.ToString() == attributeName)
-                            return true;
-                    }
-                }
-
-                return false;
-            }
+            context.RegisterImplementationSourceOutput(myProviders, (ctx, src) =>
+                OnExecute(ctx, src.Left.Left.Compilation, src.Left.Left.Node, src.Left.Left.Symbol, src.Left.Left.Attribute, src.Left.Right.GlobalOptions, src.Right));
         }
 
-        static TDeclarationSyntax GetSyntaxTarget(GeneratorSyntaxContext context, CancellationToken _)
-            => (TDeclarationSyntax)context.Node;
+        bool IsSyntaxTarget(SyntaxNode node, CancellationToken _)
+            => node is TDeclarationSyntax;
 
-        void OnExecute(SourceProductionContext context, Compilation compilation, ImmutableArray<TDeclarationSyntax> nodes, AnalyzerConfigOptionsProvider options)
+        static (Compilation Compilation, TDeclarationSyntax Node, ISymbol Symbol, AttributeData Attribute) GetSyntaxTarget(GeneratorAttributeSyntaxContext ctx, CancellationToken _)
+            => (ctx.SemanticModel.Compilation, (TDeclarationSyntax)ctx.TargetNode, ctx.TargetSymbol, ctx.Attributes.Single());
+
+        void OnExecute(SourceProductionContext context, Compilation compilation, TDeclarationSyntax node, ISymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
         {
             try
             {
-                foreach (var node in nodes.Distinct())
+                if (context.CancellationToken.IsCancellationRequested)
+                    return;
+
+                var (generatedCode, error) = _GenerateCode(compilation, node, symbol, attribute, options, xtras);
+
+                if (generatedCode is null)
                 {
-                    if (context.CancellationToken.IsCancellationRequested)
-                        return;
-
-                    var model = compilation.GetSemanticModel(node.SyntaxTree);
-                    var symbol = model.GetDeclaredSymbol(Node(node));
-                    var attribute = symbol.GetAttributes().SingleOrDefault(x => x.AttributeClass.Name == attributeType);
-                    if (attribute is null) continue;
-
-                    var (generatedCode, error) = _GenerateCode(compilation, node, symbol, attribute, options.GlobalOptions);
-
-                    if (generatedCode is null)
-                    {
-                        var descriptor = new DiagnosticDescriptor(error.Id ?? attributeName, error.Title, error.Message, error.Category ?? "Usage", DiagnosticSeverity.Error, true);
-                        var diagnostic = Diagnostic.Create(descriptor, attribute.ApplicationSyntaxReference.GetSyntax().GetLocation());
-                        context.ReportDiagnostic(diagnostic);
-                        continue;
-                    }
-
-                    context.AddSource(GenerateFilename(symbol), generatedCode);
+                    var descriptor = new DiagnosticDescriptor(error.Id ?? attributeName, error.Title, error.Message, error.Category ?? "Usage", DiagnosticSeverity.Error, true);
+                    var diagnostic = Diagnostic.Create(descriptor, attribute.ApplicationSyntaxReference.GetSyntax().GetLocation());
+                    context.ReportDiagnostic(diagnostic);
+                    return;
                 }
+
+                context.AddSource(GenerateFilename(symbol), generatedCode);
             }
             catch (Exception e)
             {
@@ -98,13 +88,12 @@ public abstract class SourceGeneratorForDeclaredMemberWithAttribute<TDeclaration
         }
     }
 
-    protected abstract (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, ISymbol symbol, AttributeData attribute, AnalyzerConfigOptions options);
-
-    private (string GeneratedCode, DiagnosticDetail Error) _GenerateCode(Compilation compilation, SyntaxNode node, ISymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected abstract (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, ISymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras);
+    private (string GeneratedCode, DiagnosticDetail Error) _GenerateCode(Compilation compilation, SyntaxNode node, ISymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         try
         {
-            return GenerateCode(compilation, node, symbol, attribute, options);
+            return GenerateCode(compilation, node, symbol, attribute, options, xtras);
         }
         catch (Exception e)
         {
@@ -127,9 +116,6 @@ public abstract class SourceGeneratorForDeclaredMemberWithAttribute<TDeclaration
         static string Format(ISymbol symbol)
             => string.Join("_", $"{symbol}".Split(InvalidFileNameChars)).Truncate(MaxFileLength - Ext.Length);
     }
-
-    protected virtual SyntaxNode Node(TDeclarationSyntax node)
-        => node;
 
     private static readonly char[] InvalidFileNameChars =
     [

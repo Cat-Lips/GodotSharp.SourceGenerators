@@ -9,7 +9,7 @@ internal class GlobalGroupsSourceGenerator : SourceGeneratorForDeclaredTypeWithA
 {
     private static Template GlobalGroupsTemplate => field ??= Template.Parse(Resources.GlobalGroupsTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var model = new GlobalGroupsDataModel(symbol, ReconstructAttribute().ClassPath, options.TryGetGodotProjectDir());
         Log.Debug($"--- MODEL ---\n{model}\n");

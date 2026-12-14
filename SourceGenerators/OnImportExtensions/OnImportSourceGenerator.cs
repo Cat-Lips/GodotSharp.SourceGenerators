@@ -18,7 +18,7 @@ internal class OnImportSourceGenerator : SourceGeneratorForDeclaredMethodWithAtt
         }
     }
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, IMethodSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, IMethodSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var model = new OnImportDataModel(symbol, ReconstructAttribute());
         Log.Debug($"--- MODEL ---\n{model}\n");

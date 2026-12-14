@@ -9,7 +9,7 @@ internal class GodotNotifySourceGenerator : SourceGeneratorForDeclaredPropertyWi
 {
     private static Template GodotNotifyTemplate => field ??= Template.Parse(Resources.GodotNotifyTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, IPropertySymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, IPropertySymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var model = new GodotNotifyDataModel(symbol, node);
         Log.Debug($"--- MODEL ---\n{model}\n");

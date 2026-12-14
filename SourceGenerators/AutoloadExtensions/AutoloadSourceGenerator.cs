@@ -10,7 +10,7 @@ internal class AutoloadSourceGenerator : SourceGeneratorForDeclaredTypeWithAttri
     private static Template AutoloadTemplate => field ??= Template.Parse(Resources.AutoloadTemplate);
     private static readonly string RenameAttribute = typeof(Godot.AutoloadRenameAttribute).Name;
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var csPath = GD.CS(node);
         var gdRoot = GD.ROOT(options, csPath);

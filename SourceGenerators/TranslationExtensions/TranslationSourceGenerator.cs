@@ -9,7 +9,7 @@ internal class TranslationSourceGenerator : SourceGeneratorForDeclaredTypeWithAt
 {
     private static Template TranslationTemplate => field ??= Template.Parse(Resources.TranslationTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var data = ReconstructAttribute();
 

@@ -9,7 +9,7 @@ internal class GodotOverrideSourceGenerator : SourceGeneratorForDeclaredMethodWi
 {
     private static Template GodotOverrideTemplate => field ??= Template.Parse(Resources.GodotOverrideTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, IMethodSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, IMethodSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var model = new GodotOverrideDataModel(symbol, ReconstructAttribute().Replace);
         Log.Debug($"--- MODEL ---\n{model}\n");

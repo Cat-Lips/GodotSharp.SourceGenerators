@@ -9,7 +9,7 @@ internal class ShaderGlobalsSourceGenerator : SourceGeneratorForDeclaredTypeWith
 {
     private static Template ShaderGlobalsTemplate => field ??= Template.Parse(Resources.ShaderGlobalsTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var model = new ShaderGlobalsDataModel(symbol, GD.ROOT(node, options));
         Log.Debug($"--- MODEL ---\n{model}\n");

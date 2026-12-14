@@ -9,7 +9,7 @@ internal class AutoEnumClassSourceGenerator : SourceGeneratorForDeclaredTypeWith
 {
     private static Template AutoEnumClassTemplate => field ??= Template.Parse(Resources.AutoEnumClassTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var model = new AutoEnumClassDataModel(symbol);
         Log.Debug($"--- MODEL ---\n{model}\n");

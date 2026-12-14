@@ -11,7 +11,7 @@ internal class RpcSourceGenerator : SourceGeneratorForDeclaredMethodWithAttribut
 
     protected override string AttributeType => "Rpc";
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, IMethodSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, IMethodSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var model = new RpcDataModel(symbol);
         Log.Debug($"--- MODEL ---\n{model}\n");

@@ -8,7 +8,7 @@ namespace CustomGeneratorTests;
 [Generator]
 internal class MyMethodAttributeGenerator : SourceGeneratorForDeclaredMethodWithAttribute<MyMethodAttribute>
 {
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, IMethodSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, IMethodSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var content = symbol.ContainingType.GeneratePartialClass(Content());
         return (content, null);

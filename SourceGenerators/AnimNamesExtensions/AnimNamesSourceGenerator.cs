@@ -9,7 +9,7 @@ internal class AnimNamesSourceGenerator : SourceGeneratorForDeclaredTypeWithAttr
 {
     private static Template AnimNamesTemplate => field ??= Template.Parse(Resources.AnimNamesTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var data = ReconstructAttribute();
         var model = new AnimNamesDataModel(symbol, data.Source, data.ClassPath);

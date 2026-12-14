@@ -9,7 +9,7 @@ internal class OnInstantiateSourceGenerator : SourceGeneratorForDeclaredMethodWi
 {
     private static Template OnInstantiateTemplate => field ??= Template.Parse(Resources.OnInstantiateTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, IMethodSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, IMethodSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var cfg = ReconstructAttribute();
         var model = new OnInstantiateDataModel(symbol, cfg.PrimaryAttribute, cfg.ConstructorScope, GD.TSCN(node, options));

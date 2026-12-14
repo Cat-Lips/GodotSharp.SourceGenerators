@@ -9,7 +9,7 @@ internal class SingletonSourceGenerator : SourceGeneratorForDeclaredTypeWithAttr
 {
     private static Template SingletonTemplate => field ??= Template.Parse(Resources.SingletonTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var model = new SingletonDataModel(symbol, ReconstructAttribute().InitFunc, GD.TSCN(node, options));
         Log.Debug($"--- MODEL ---\n{model}\n");

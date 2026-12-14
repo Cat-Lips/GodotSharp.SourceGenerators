@@ -9,7 +9,7 @@ internal class InputMapSourceGenerator : SourceGeneratorForDeclaredTypeWithAttri
 {
     private static Template InputMapTemplate => field ??= Template.Parse(Resources.InputMapTemplate);
 
-    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options)
+    protected override (string GeneratedCode, DiagnosticDetail Error) GenerateCode(Compilation compilation, SyntaxNode node, INamedTypeSymbol symbol, AttributeData attribute, AnalyzerConfigOptions options, IEnumerable<AdditionalText> xtras)
     {
         var data = ReconstructAttribute();
         var model = new InputMapDataModel(symbol, data.DataType, data.ClassPath, options.TryGetGodotProjectDir());
